@@ -1,6 +1,9 @@
 name: Inspect and repackage the published disk image
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/verify-image.yml"]
 permissions:
   contents: read
 jobs:
@@ -18,7 +21,7 @@ jobs:
           expected=$(awk -F'"' '/^  sha256 / {print $2}' Casks/cliptern.rb)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$expected" =~ ^[a-f0-9]{64}$ ]]
           filename=Cliptern-$version.dmg
-          mkdir input output stage readback
+          mkdir input output stage readback installed
           curl --fail --silent --show-error -L "https://github.com/iwitaly/MaccyExtended/releases/download/v$version/$filename" -o original.dmg
           echo "$expected  original.dmg" | shasum -a 256 -c -
           hdiutil attach -readonly -nobrowse -mountpoint "$PWD/input" original.dmg
@@ -36,6 +39,8 @@ jobs:
           hdiutil verify "output/$filename"
           hdiutil attach -readonly -nobrowse -mountpoint "$PWD/readback" "output/$filename"
           codesign --verify --deep --strict --verbose=2 readback/Cliptern.app
+          ditto readback/Cliptern.app installed/Cliptern.app
+          codesign --verify --deep --strict --verbose=2 installed/Cliptern.app
           diff -qr input/Cliptern.app readback/Cliptern.app
           test "$(readlink readback/Applications)" = /Applications
           lipo -archs readback/Cliptern.app/Contents/MacOS/Cliptern
