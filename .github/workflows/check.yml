@@ -23,5 +23,8 @@ jobs:
           arches=$(lipo -archs "$app/Contents/MacOS/Cliptern")
           [[ "$arches" == "x86_64 arm64" || "$arches" == "arm64 x86_64" ]]
           [[ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" == io.iwitaly.MaccyExtended ]]
+          [[ "$(plutil -extract ClipternUpdateChannel raw "$app/Contents/Info.plist")" == public ]]
+          [[ "$(plutil -extract SURequireSignedFeed raw "$app/Contents/Info.plist")" == true ]]
+          [[ -x "$app/Contents/Frameworks/Sparkle.framework/Versions/Current/Autoupdate" ]]
           brew uninstall --cask cliptern
           test ! -e "$app"

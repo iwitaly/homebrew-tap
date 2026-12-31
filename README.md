@@ -12,12 +12,14 @@ Homebrew verifies the SHA-256 checksum of the disk image from [GitHub Releases](
 
 ## Update or uninstall
 
+Starting with 3.2.0, choose **Check for Updates…** in the shelf’s **⋯** menu. Cliptern checks once per day and supports optional background installation in **Settings → General → Updates**. To upgrade an earlier Homebrew installation or use Homebrew for updates, run
+
 ```sh
-brew upgrade --cask iwitaly/tap/cliptern
+brew upgrade --cask --greedy-auto-updates iwitaly/tap/cliptern
 ```
 
 ```sh
 brew uninstall --cask cliptern
 ```
 
-If you already maintain a personally signed build, use [the local updater](https://github.com/iwitaly/Cliptern/blob/master/docs/BUILDING.md) to keep your signing identity and avoid installing a second copy.
+If you already maintain a personally signed build, use [the local updater](https://github.com/iwitaly/Cliptern/blob/main/docs/BUILDING.md) to keep your signing identity and avoid installing a second copy.

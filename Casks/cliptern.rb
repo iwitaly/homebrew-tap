@@ -1,12 +1,13 @@
 cask "cliptern" do
-  version "3.1.3"
-  sha256 "225fbfa24895868d68702fe15ca091b54a9b3f544c2e0239a9d4bc177c48d889"
+  version "3.2.0"
+  sha256 "bf8a431ef06f5c32124a0ffcce868042b0779c0dc8f57eff4997d03a26599f86"
 
   url "https://github.com/iwitaly/Cliptern/releases/download/v#{version}/Cliptern-#{version}.dmg"
   name "Cliptern"
   desc "Clipboard history with a full-width shelf, search, pinboards and multi-paste"
   homepage "https://github.com/iwitaly/Cliptern"
 
+  auto_updates true
   depends_on macos: :sonoma
 
   app "Cliptern.app"
