@@ -26,6 +26,7 @@ jobs:
           echo "$expected  original.dmg" | shasum -a 256 -c -
           hdiutil attach -readonly -nobrowse -mountpoint "$PWD/input" original.dmg
           test "$(readlink input/Applications)" = /Applications
+          [[ "$(plutil -extract CFBundleShortVersionString raw input/Cliptern.app/Contents/Info.plist)" == "$version" ]]
           codesign --verify --deep --verbose=2 input/Cliptern.app
           xattr -r input/Cliptern.app | cut -d: -f2 | sort | uniq -c
           if ! codesign --verify --deep --strict --verbose=3 input/Cliptern.app >input-verify.txt 2>&1; then

@@ -14,9 +14,12 @@ jobs:
       - name: Install the released cask on a clean runner
         run: |
           brew install --cask iwitaly/tap/cliptern
-          brew list --cask --versions cliptern
           app=/Applications/Cliptern.app
+          version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
+          brew list --cask --versions cliptern | grep -Fx "cliptern $version"
           codesign --verify --deep --strict "$app"
+          codesign -dv --verbose=2 "$app" 2>&1 | grep -Fx 'Signature=adhoc'
+          test ! -e "$app/Contents/embedded.provisionprofile"
           arches=$(lipo -archs "$app/Contents/MacOS/Cliptern")
           [[ "$arches" == "x86_64 arm64" || "$arches" == "arm64 x86_64" ]]
           [[ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" == io.iwitaly.MaccyExtended ]]
