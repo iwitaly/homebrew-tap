@@ -1,0 +1,50 @@
+name: Inspect and repackage the published disk image
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Inspect both mounted and copied files and rebuild with a writable staging volume
+        shell: bash
+        run: |
+          version=$(awk -F'"' '/^  version / {print $2}' Casks/cliptern.rb)
+          expected=$(awk -F'"' '/^  sha256 / {print $2}' Casks/cliptern.rb)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$expected" =~ ^[a-f0-9]{64}$ ]]
+          filename=Cliptern-$version.dmg
+          mkdir input output stage readback
+          curl --fail --silent --show-error -L "https://github.com/iwitaly/MaccyExtended/releases/download/v$version/$filename" -o original.dmg
+          echo "$expected  original.dmg" | shasum -a 256 -c -
+          hdiutil attach -readonly -nobrowse -mountpoint "$PWD/input" original.dmg
+          test "$(readlink input/Applications)" = /Applications
+          codesign --verify --deep --verbose=2 input/Cliptern.app
+          xattr -r input/Cliptern.app | cut -d: -f2 | sort | uniq -c
+          if ! codesign --verify --deep --strict --verbose=3 input/Cliptern.app >input-verify.txt 2>&1; then
+            head -25 input-verify.txt
+          fi
+          ditto --noextattr --norsrc input/Cliptern.app stage/Cliptern.app
+          codesign --verify --deep --strict --verbose=2 stage/Cliptern.app
+          diff -qr input/Cliptern.app stage/Cliptern.app
+          ln -s /Applications stage/Applications
+          hdiutil create -volname Cliptern -srcfolder stage -fs HFS+ -format UDZO "output/$filename"
+          hdiutil verify "output/$filename"
+          hdiutil attach -readonly -nobrowse -mountpoint "$PWD/readback" "output/$filename"
+          codesign --verify --deep --strict --verbose=2 readback/Cliptern.app
+          diff -qr input/Cliptern.app readback/Cliptern.app
+          test "$(readlink readback/Applications)" = /Applications
+          lipo -archs readback/Cliptern.app/Contents/MacOS/Cliptern
+          hdiutil detach "$PWD/input"
+          hdiutil detach "$PWD/readback"
+          (cd output && shasum -a 256 "$filename" | tee "$filename.sha256")
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: verified-image
+          path: output/
+          retention-days: 2
+          compression-level: 0
