@@ -1,0 +1,24 @@
+name: Verify Homebrew installation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["Casks/cliptern.rb"]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install the released cask on a clean runner
+        run: |
+          brew install --cask iwitaly/tap/cliptern
+          brew list --cask --versions cliptern
+          app=/Applications/Cliptern.app
+          codesign --verify --deep --strict "$app"
+          arches=$(lipo -archs "$app/Contents/MacOS/Cliptern")
+          [[ "$arches" == "x86_64 arm64" || "$arches" == "arm64 x86_64" ]]
+          [[ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" == io.iwitaly.MaccyExtended ]]
+          brew uninstall --cask cliptern
+          test ! -e "$app"
