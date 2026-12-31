@@ -1,6 +1,6 @@
 cask "cliptern" do
   version "3.1.1"
-  sha256 "3d154338ffc784ba706fb56393d8ed5ee5a479293eb874542b30e9a9949465e1"
+  sha256 "ff0db9f3c3c07dabdc826296a8c064308cb768bc05c9cf3d27a8b6313146908e"
 
   url "https://github.com/iwitaly/MaccyExtended/releases/download/v#{version}/Cliptern-#{version}.dmg"
   name "Cliptern"
