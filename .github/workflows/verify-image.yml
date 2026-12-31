@@ -22,7 +22,7 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$expected" =~ ^[a-f0-9]{64}$ ]]
           filename=Cliptern-$version.dmg
           mkdir input output stage readback installed
-          curl --fail --silent --show-error -L "https://github.com/iwitaly/MaccyExtended/releases/download/v$version/$filename" -o original.dmg
+          curl --fail --silent --show-error -L "https://github.com/iwitaly/Cliptern/releases/download/v$version/$filename" -o original.dmg
           echo "$expected  original.dmg" | shasum -a 256 -c -
           hdiutil attach -readonly -nobrowse -mountpoint "$PWD/input" original.dmg
           test "$(readlink input/Applications)" = /Applications

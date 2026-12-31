@@ -1,25 +1,23 @@
 # Cliptern for Homebrew
 
-Install [Cliptern](https://github.com/iwitaly/MaccyExtended) on macOS 14 or later with Homebrew.
+Install [Cliptern](https://github.com/iwitaly/Cliptern) on macOS 14 or later, on Apple silicon or Intel.
 
 ```sh
 brew install --cask iwitaly/tap/cliptern
 ```
 
-Open Cliptern from Applications and press **⌘⇧V** to show the clipboard shelf.
+Open **Cliptern** from Applications. Copy some text, then press **⇧⌘V** to see your clipboard history.
 
-The cask verifies the SHA-256 of the universal disk image published in [GitHub Releases](https://github.com/iwitaly/MaccyExtended/releases). The public build is ad hoc signed and has not been notarized by Apple. macOS may block it on first launch. If you maintain a personal Apple Development build, use that project's local updater to keep your signing identity and avoid a second copy.
+Homebrew verifies the SHA-256 checksum of the disk image from [GitHub Releases](https://github.com/iwitaly/Cliptern/releases). The public build is ad hoc signed and has not been notarized by Apple. See [first launch and permissions](https://github.com/iwitaly/Cliptern#first-launch) if macOS blocks the app or automatic paste.
 
-## Update
+## Update or uninstall
 
 ```sh
 brew upgrade --cask iwitaly/tap/cliptern
 ```
 
-## Uninstall
-
 ```sh
 brew uninstall --cask cliptern
 ```
 
-Uninstalling leaves your local history and preferences intact.
+If you already maintain a personally signed build, use [the local updater](https://github.com/iwitaly/Cliptern/blob/master/docs/BUILDING.md) to keep your signing identity and avoid installing a second copy.
